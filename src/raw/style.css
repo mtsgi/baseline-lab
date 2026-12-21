@@ -338,7 +338,7 @@ footer.site strong{display:inline-flex;align-items:center;gap:7px}
 .rtl-dot{position:absolute;left:-42px;top:22px;width:21px;height:21px;border-radius:50%;border:4px solid var(--bg);box-shadow:0 0 0 1.5px var(--line)}
 .rtl-date{position:absolute;left:-148px;top:20px;width:104px;text-align:right;font-family:"JetBrains Mono",monospace;font-weight:700;font-size:.9rem;color:var(--muted);line-height:1.35}
 .rtl-date small{display:block;font-family:inherit;font-weight:500;font-size:.74rem}
-.rtl-card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;box-shadow:var(--shadow)}
+.rtl-card{display:block;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;box-shadow:var(--shadow);text-decoration:none;color:var(--ink)}
 .rtl-head{display:flex;align-items:center;gap:11px;flex-wrap:wrap}
 .rtl-head h3{margin:0;font-size:1.14rem}
 .rtl-head h3 a{color:var(--ink);text-decoration:none}
@@ -347,7 +347,7 @@ footer.site strong{display:inline-flex;align-items:center;gap:7px}
 .rtl-card .meta{color:var(--muted);font-size:.88rem;margin:7px 0 0;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .rtl-card ul{margin:9px 0 0;padding-left:1.25em;font-size:.93rem}
 .rtl-card li{margin:3px 0}
-.rtl-feats{margin-top:11px}
+.rtl-feats{display:block;margin-top:11px}
 .rtl-feats .lbl{display:flex;align-items:center;gap:6px;font-size:.8rem;font-weight:800;color:var(--muted);margin-bottom:7px}
 .rtl-actions{margin-top:12px;display:flex;gap:14px;flex-wrap:wrap}
 .rtl-actions a{font-weight:800;text-decoration:none;display:inline-flex;align-items:center;gap:5px;min-height:36px}
@@ -667,4 +667,6 @@ main#app{view-transition-name:page-main}
 /* ---- share button ---- */
 .detail-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .detail-top .summary{flex:1;min-width:min(320px,100%)}
-.share-btn{position:relative;z-index:2}
+.share-btn{position:relative;z-index:2;display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 16px;background:var(--panel);border:1px solid var(--line);border-radius:12px;font-weight:800;font-size:.92rem;color:var(--ink);white-space:nowrap}
+.share-btn .ic{width:18px;height:18px}
+.share-btn:hover{border-color:var(--accent)}
