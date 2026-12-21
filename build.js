@@ -9,6 +9,7 @@ const vm = require('vm');
 
 const ROOT = __dirname;
 const DIST = path.join(ROOT, 'dist');
+const SITE_URL = 'https://mtsgi.github.io/baseline-lab';
 // data/ は 100KB 未満のチャンクに分割してある（GitHub への1ファイル書き込みの上限対策）。
 // 内容は data.json と同一で、ここでマージする。
 function loadJson(p) { return JSON.parse(fs.readFileSync(path.join(ROOT, 'data', p), 'utf8')); }
@@ -76,13 +77,34 @@ function fmtDate(d) {
 function relFor(depth) { return depth === 0 ? '' : '../'.repeat(depth); }
 
 function layout(opts) {
-  // opts: {title, desc, rel, nav, body, extraHead}
+  // opts: {title, desc, rel, nav, body, extraHead, path, ogType, isHome}
+  // path: canonical path relative to SITE_URL ('' = top page)
   const rel = opts.rel;
+  const desc = opts.desc || 'Baseline Lab — Chrome・Edge・Firefox・Safariの新機能を、実際にブラウザで試せるインタラクティブデモとソースコードで学べるカタログ。';
+  const titleFull = opts.title + ' | Baseline Lab';
+  const canonical = SITE_URL + '/' + (opts.path || '');
+  const ogType = opts.ogType || 'article';
+  const ld = opts.isHome
+    ? { '@context': 'https://schema.org', '@graph': [
+        { '@type': 'WebSite', name: 'Baseline Lab', url: SITE_URL + '/' },
+        { '@type': 'WebPage', name: titleFull, url: canonical, description: desc, inLanguage: 'ja' } ] }
+    : { '@context': 'https://schema.org', '@type': 'WebPage', name: titleFull, url: canonical, description: desc, inLanguage: 'ja' };
+  const ldJson = JSON.stringify(ld).replace(/</g, '\u003c');
   return '<!doctype html>\n<html lang="ja">\n<head>\n<meta charset="utf-8">\n'
     + '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n'
     + '<meta name="color-scheme" content="light dark">\n'
-    + '<meta name="description" content="' + esc(opts.desc || 'Baseline Lab — Chrome・Edge・Firefox・Safariの新機能を、実際にブラウザで試せるインタラクティブデモとソースコードで学べるカタログ。') + '">\n'
-    + '<link rel="icon" href="data:,">\n<title>' + esc(opts.title) + ' | Baseline Lab</title>\n'
+    + '<meta name="description" content="' + esc(desc) + '">\n'
+    + '<link rel="canonical" href="' + esc(canonical) + '">\n'
+    + '<meta property="og:title" content="' + esc(titleFull) + '">\n'
+    + '<meta property="og:description" content="' + esc(desc) + '">\n'
+    + '<meta property="og:url" content="' + esc(canonical) + '">\n'
+    + '<meta property="og:type" content="' + ogType + '">\n'
+    + '<meta property="og:site_name" content="Baseline Lab">\n'
+    + '<meta name="twitter:card" content="summary">\n'
+    + '<meta name="twitter:title" content="' + esc(titleFull) + '">\n'
+    + '<meta name="twitter:description" content="' + esc(desc) + '">\n'
+    + '<script type="application/ld+json">' + ldJson + '</script>\n'
+    + '<link rel="icon" href="data:,">\n<title>' + esc(titleFull) + '</title>\n'
     + '<link rel="preconnect" href="https://fonts.googleapis.com">\n<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n<link rel="preconnect" href="https://unpkg.com">\n'
     + '<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">\n'
     + '<link rel="stylesheet" href="' + rel + 'assets/style.css">\n'
@@ -182,7 +204,7 @@ function featurePage(f, rel) {
     + '<section class="panel"><h2>' + icon('milestone') + '関連リリース</h2><ul class="rel-list">' + rels.map(r =>
         '<li><a href="' + releaseUrl(r, rel) + '">' + esc(BROWSERS[r.browser].short) + ' ' + esc(r.version) + '（' + fmtDate(r.date) + '）</a></li>').join('') + '</ul></section>\n'
     + '</div></div></article>\n';
-  return layout({ title: f.name, desc: f.tagline || f.summary, rel, nav: 'features', body });
+  return layout({ title: f.name, desc: f.tagline || f.summary, rel, nav: 'features', body, path: 'features/' + f.id + '/' });
 }
 
 // ---- release page ----
@@ -219,7 +241,7 @@ function releasePage(r, rel) {
     + (prev ? '<a class="rel-nav-card" href="' + releaseUrl(prev, rel) + '"><span class="rel-nav-label">← 前のリリース</span><span class="rel-nav-title">' + esc(B.short) + ' ' + esc(prev.version) + '</span><span class="rel-nav-meta">' + fmtDate(prev.date) + '</span></a>' : '<span></span>')
     + (next ? '<a class="rel-nav-card" href="' + releaseUrl(next, rel) + '"><span class="rel-nav-label">次のリリース →</span><span class="rel-nav-title">' + esc(B.short) + ' ' + esc(next.version) + '</span><span class="rel-nav-meta">' + fmtDate(next.date) + '</span></a>' : '<span></span>')
     + '</nav></article>\n';
-  return layout({ title: B.name + ' ' + r.version, desc: B.name + ' ' + r.version + '（' + fmtDate(r.date) + '）の新機能と変更点', rel, nav: 'browsers', body });
+  return layout({ title: B.name + ' ' + r.version, desc: B.name + ' ' + r.version + '（' + fmtDate(r.date) + '）の新機能と変更点', rel, nav: 'browsers', body, path: 'releases/' + releaseSlug(r) + '/' });
 }
 
 // ---- home ----
@@ -247,7 +269,7 @@ function homePage(rel) {
     + '<section><div class="sec-head">' + icon('sparkles') + '<h2>最近追加された機能</h2><a href="' + rel + 'features/index.html">機能一覧を見る →</a></div><div class="fgrid">'
     + recent.map(f => featureCard(f, rel)).join('') + '</div></section>\n'
     + '<section><div class="sec-head">' + icon('bookmark') + '<h2>ライブラリ</h2></div><p>お気に入りにした機能と、最近見たページはこの端末・ブラウザに保存されます（IndexedDB）。<a href="' + rel + 'library/index.html">ライブラリを開く →</a></p></section>\n';
-  return layout({ title: 'Webブラウザ新機能デモ', desc: 'Chrome・Edge・Firefox・Safariの新機能を、実際にブラウザで試せるインタラクティブデモとソースコードで学べるカタログ。2023年1月から2026年12月までの安定版リリースに基づく。', rel, nav: 'home', body });
+  return layout({ title: 'Webブラウザ新機能デモ', desc: 'Chrome・Edge・Firefox・Safariの新機能を、実際にブラウザで試せるインタラクティブデモとソースコードで学べるカタログ。2023年1月から2026年12月までの安定版リリースに基づく。', rel, nav: 'home', body, path: '', ogType: 'website', isHome: true });
 }
 
 // ---- features list ----
@@ -261,7 +283,7 @@ function featuresListPage(rel) {
     + '<label class="chip"><input type="checkbox" id="filter-fav"> お気に入りのみ</label></div>\n'
     + '<p class="result-count" id="result-count"></p>\n'
     + '<div class="fgrid" id="feature-grid">' + FEATURES.map(f => featureCard(f, rel)).join('') + '</div>\n';
-  return layout({ title: '機能一覧', desc: 'Baseline Labの全' + FEATURES.length + '件のWebプラットフォーム機能。カテゴリ・対応状況・ブラウザで絞り込めます。', rel, nav: 'features', body });
+  return layout({ title: '機能一覧', desc: 'Baseline Labの全' + FEATURES.length + '件のWebプラットフォーム機能。カテゴリ・対応状況・ブラウザで絞り込めます。', rel, nav: 'features', body, path: 'features/' });
 }
 
 // ---- browsers ----
@@ -272,7 +294,7 @@ function browsersPage(rel) {
         const n = RELEASES.filter(r => r.browser === b).length;
         return '<a class="bcard" href="' + rel + 'browsers/' + b + '/index.html"><div class="btop">' + browserIcon(b) + '<div><div class="bname">' + esc(B.name) + '</div><div class="bdate">' + icon('calendar', 'sm') + '最新 ' + esc(B.latest) + '（' + fmtDate(B.latestDate) + '）</div></div></div><p class="bhigh">' + esc(B.highlight) + '</p><p>' + n + 'リリース</p></a>';
       }).join('') + '</div>';
-  return layout({ title: 'ブラウザ別', desc: 'Chrome・Edge・Firefox・Safariのリリース履歴。', rel, nav: 'browsers', body });
+  return layout({ title: 'ブラウザ別', desc: 'Chrome・Edge・Firefox・Safariのリリース履歴。', rel, nav: 'browsers', body, path: 'browsers/' });
 }
 function browserPage(b, rel) {
   const B = BROWSERS[b];
@@ -281,7 +303,7 @@ function browserPage(b, rel) {
     + '<h1>' + browserIcon(b) + ' ' + esc(B.name) + '</h1><p class="lead">最新安定版 ' + esc(B.latest) + '（' + fmtDate(B.latestDate) + '）。全' + list.length + 'リリース。</p><p>' + esc(B.highlight) + '</p>\n'
     + '<div class="fgrid">' + list.map(r =>
         '<a class="fcard" href="' + releaseUrl(r, rel) + '"><div class="fcard-top"><div><div class="fname">' + esc(B.short) + ' ' + esc(r.version) + '</div><div class="fmeta">' + fmtDate(r.date) + '</div></div></div><p class="fdesc">' + esc((r.notes || [])[0] || '') + '</p><p class="fmeta">個別ページのある機能 ' + (r.features || []).length + '件 ・ 変更点 ' + (r.notes || []).length + '件</p></a>').join('') + '</div>';
-  return layout({ title: B.name, desc: B.name + 'のリリース履歴（最新 ' + B.latest + '）。', rel, nav: 'browsers', body });
+  return layout({ title: B.name, desc: B.name + 'のリリース履歴（最新 ' + B.latest + '）。', rel, nav: 'browsers', body, path: 'browsers/' + b + '/' });
 }
 
 // ---- matrix ----
@@ -293,7 +315,7 @@ function matrixPage(rel) {
     + '<div class="filters"><input type="search" id="matrix-q" placeholder="機能名で検索" aria-label="機能名で検索">'
     + '<select id="matrix-status" aria-label="対応状況"><option value="">すべての対応状況</option><option value="baseline">Baseline</option><option value="limited">限定対応</option><option value="experimental">実験的</option></select></div>\n'
     + '<div class="panel matrix-wrap"><table class="matrix"><thead><tr><th>機能</th>' + Object.keys(BROWSERS).map(b => '<th>' + browserIcon(b, true) + ' ' + esc(BROWSERS[b].short) + '</th>').join('') + '</tr></thead><tbody id="matrix-body">' + rows + '</tbody></table></div>';
-  return layout({ title: '対応マトリクス', desc: '全' + FEATURES.length + '件のブラウザ別対応状況を比較できます。', rel, nav: 'matrix', body });
+  return layout({ title: '対応マトリクス', desc: '全' + FEATURES.length + '件のブラウザ別対応状況を比較できます。', rel, nav: 'matrix', body, path: 'matrix/' });
 }
 
 // ---- timeline ----
@@ -308,14 +330,14 @@ function timelinePage(rel) {
     + '<div class="filters">' + Object.keys(BROWSERS).map(b => '<label class="chip"><input type="checkbox" class="tl-filter" value="' + b + '" checked> ' + esc(BROWSERS[b].short) + '</label>').join('') + '</div>\n'
     + months.map(m => '<section><div class="tl-month"><h2>' + m.replace('-', '年') + '月</h2></div><div class="rtimeline">' + byMonth[m].map(r =>
         '<div class="rtl-item" data-browser="' + r.browser + '"><a class="rtl-card" href="' + releaseUrl(r, rel) + '"><span class="rtl-dot" style="background:' + BROWSERS[r.browser].color + '"></span><span class="rtl-ver" style="background:' + BROWSERS[r.browser].color + '">' + esc(BROWSERS[r.browser].short) + ' ' + esc(r.version) + '</span><span class="rtl-date">' + fmtDate(r.date) + '</span><span class="rtl-feats">' + esc(((r.notes || [])[0]) || '') + '</span></a></div>').join('') + '</div></section>').join('');
-  return layout({ title: 'リリースタイムライン', desc: 'Chrome・Edge・Firefox・Safariの全' + RELEASES.length + 'リリースを日付順に並べたタイムライン。', rel, nav: 'timeline', body });
+  return layout({ title: 'リリースタイムライン', desc: 'Chrome・Edge・Firefox・Safariの全' + RELEASES.length + 'リリースを日付順に並べたタイムライン。', rel, nav: 'timeline', body, path: 'timeline/' });
 }
 
 // ---- history ----
 function historyPage(rel) {
   const body = '<h1>更新履歴</h1><p class="lead">サイトの更新履歴です。量産分は2026年の更新としてではなく、もとのリリース月の過去エントリとして入れています。</p>\n'
     + CHANGELOG.map(c => '<section class="panel"><h2>' + fmtDate(c.date) + ' — ' + esc(c.title) + '</h2><ul>' + (c.items || []).map(i => '<li>' + esc(i) + '</li>').join('') + '</ul></section>').join('');
-  return layout({ title: '更新履歴', desc: 'Baseline Labの更新履歴。', rel, nav: 'history', body });
+  return layout({ title: '更新履歴', desc: 'Baseline Labの更新履歴。', rel, nav: 'history', body, path: 'history/' });
 }
 
 // ---- library ----
@@ -326,7 +348,7 @@ function libraryPage(rel) {
     + '<button type="button" class="btn" id="lib-clear-history">' + icon('trash') + '履歴をすべて消去</button></div>\n'
     + '<section><div class="sec-head">' + icon('star') + '<h2>お気に入り</h2></div><div class="fgrid" id="lib-favs"><p class="lib-empty">お気に入りはまだありません。機能ページや機能一覧の星ボタンから追加できます。</p></div></section>\n'
     + '<section><div class="sec-head">' + icon('history') + '<h2>最近見たページ</h2></div><div class="hist-list" id="lib-history"><p class="lib-empty">最近見たページはまだありません。</p></div></section>\n';
-  return layout({ title: 'ライブラリ', desc: 'お気に入りと最近見たページ。この端末・ブラウザに保存されます。', rel, nav: 'library', body });
+  return layout({ title: 'ライブラリ', desc: 'お気に入りと最近見たページ。この端末・ブラウザに保存されます。', rel, nav: 'library', body, path: 'library/' });
 }
 
 // ---- build ----
@@ -334,19 +356,21 @@ function main() {
   fs.rmSync(DIST, { recursive: true, force: true });
   fs.mkdirSync(DIST, { recursive: true });
   let pages = 0;
-  const put = (p, html) => { writeFile(p, html); pages++; };
+  const today = new Date().toISOString().slice(0, 10);
+  const sitemap = [];
+  const put = (p, html, lastmod) => { writeFile(p, html); pages++; if (lastmod) sitemap.push({ loc: p.replace(/\/index\.html$/, '/').replace(/^index\.html$/, ''), lastmod }); };
 
-  put('index.html', homePage(''));
-  put('features/index.html', featuresListPage('../'));
-  put('browsers/index.html', browsersPage('../'));
-  put('matrix/index.html', matrixPage('../'));
-  put('timeline/index.html', timelinePage('../'));
-  put('history/index.html', historyPage('../'));
-  put('library/index.html', libraryPage('../'));
-  for (const b of Object.keys(BROWSERS)) put('browsers/' + b + '/index.html', browserPage(b, '../../'));
-  for (const f of FEATURES) put('features/' + f.id + '/index.html', featurePage(f, '../../'));
-  for (const r of RELEASES) put('releases/' + releaseSlug(r) + '/index.html', releasePage(r, '../../'));
-  put('404.html', layout({ title: 'ページが見つかりません', desc: 'Baseline Lab', rel: '', nav: '', body: '<h1>ページが見つかりません</h1><p>お探しのページは存在しません。<a href="index.html">トップへ戻る</a></p>' }));
+  put('index.html', homePage(''), today);
+  put('features/index.html', featuresListPage('../'), today);
+  put('browsers/index.html', browsersPage('../'), today);
+  put('matrix/index.html', matrixPage('../'), today);
+  put('timeline/index.html', timelinePage('../'), today);
+  put('history/index.html', historyPage('../'), today);
+  put('library/index.html', libraryPage('../'), today);
+  for (const b of Object.keys(BROWSERS)) put('browsers/' + b + '/index.html', browserPage(b, '../../'), BROWSERS[b].latestDate || today);
+  for (const f of FEATURES) put('features/' + f.id + '/index.html', featurePage(f, '../../'), f.added || today);
+  for (const r of RELEASES) put('releases/' + releaseSlug(r) + '/index.html', releasePage(r, '../../'), r.date || today);
+  put('404.html', layout({ title: 'ページが見つかりません', desc: 'Baseline Lab', rel: '', nav: '', body: '<h1>ページが見つかりません</h1><p>お探しのページは存在しません。<a href="index.html">トップへ戻る</a></p>', path: '404.html' }));
 
   // assets: CSS (verbatim from the Muse site + small SSG additions)
   const css = fs.readFileSync(path.join(ROOT, 'src/raw/style.css'), 'utf8')
@@ -375,6 +399,13 @@ function main() {
     + 'jobs:\n  deploy:\n    environment:\n      name: github-pages\n      url: ${{ steps.deployment.outputs.page_url }}\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - uses: actions/setup-node@v4\n        with:\n          node-version: "20"\n      - name: Build SSG site\n        run: node build.js\n      - uses: actions/configure-pages@v5\n      - uses: actions/upload-pages-artifact@v3\n        with:\n          path: dist\n      - id: deployment\n        uses: actions/deploy-pages@v4\n';
   fs.mkdirSync(path.join(ROOT, '.github/workflows'), { recursive: true });
   fs.writeFileSync(path.join(ROOT, '.github/workflows/deploy.yml'), workflow);
+
+  // sitemap.xml (404.html is excluded) + robots.txt
+  const sitemapXml = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+    + sitemap.map(u => '  <url><loc>' + SITE_URL + '/' + u.loc + '</loc><lastmod>' + u.lastmod + '</lastmod></url>').join('\n')
+    + '\n</urlset>\n';
+  writeFile('sitemap.xml', sitemapXml);
+  writeFile('robots.txt', 'User-agent: *\nAllow: /\n\nSitemap: ' + SITE_URL + '/sitemap.xml\n');
 
   writeFile('.nojekyll', '');
   fs.writeFileSync(path.join(ROOT, 'README.md'), '# Baseline Lab (GitHub Pages版)\n\n'
