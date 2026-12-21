@@ -584,6 +584,8 @@ input.dm-field{width:auto;min-width:120px;max-width:100%}
 .fav-btn{position:relative;z-index:2;flex:none;width:42px;height:42px;border-radius:12px;display:grid;place-items:center;
   background:var(--panel);border:1px solid var(--line);color:var(--muted);transition:color .15s,border-color .15s,background .15s}
 .fav-btn .ic{width:21px;height:21px}
+.fav-btn .fav-label{display:none}
+.fav-btn-lg .fav-label{display:inline;white-space:nowrap}
 .fav-btn:hover{color:#b77900;border-color:#e8a100}
 .fav-btn[aria-pressed="true"]{color:#b77900;border-color:#e8a100;background:#fef3c7}
 .fav-btn[aria-pressed="true"] svg{fill:#e8a100}
