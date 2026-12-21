@@ -292,7 +292,7 @@ function matrixPage(rel) {
   const body = '<h1>対応マトリクス</h1><p class="lead">全' + FEATURES.length + '件のブラウザ別対応状況です。セルは各ブラウザで対応した最初のバージョンです。</p>\n'
     + '<div class="filters"><input type="search" id="matrix-q" placeholder="機能名で検索" aria-label="機能名で検索">'
     + '<select id="matrix-status" aria-label="対応状況"><option value="">すべての対応状況</option><option value="baseline">Baseline</option><option value="limited">限定対応</option><option value="experimental">実験的</option></select></div>\n'
-    + '<div class="panel"><table class="matrix"><thead><tr><th>機能</th>' + Object.keys(BROWSERS).map(b => '<th>' + browserIcon(b, true) + ' ' + esc(BROWSERS[b].short) + '</th>').join('') + '</tr></thead><tbody id="matrix-body">' + rows + '</tbody></table></div>';
+    + '<div class="panel matrix-wrap"><table class="matrix"><thead><tr><th>機能</th>' + Object.keys(BROWSERS).map(b => '<th>' + browserIcon(b, true) + ' ' + esc(BROWSERS[b].short) + '</th>').join('') + '</tr></thead><tbody id="matrix-body">' + rows + '</tbody></table></div>';
   return layout({ title: '対応マトリクス', desc: '全' + FEATURES.length + '件のブラウザ別対応状況を比較できます。', rel, nav: 'matrix', body });
 }
 
@@ -306,8 +306,8 @@ function timelinePage(rel) {
   const months = Object.keys(byMonth).sort().reverse();
   const body = '<h1>リリースタイムライン</h1><p class="lead">全' + RELEASES.length + 'リリースを日付順に並べました。</p>\n'
     + '<div class="filters">' + Object.keys(BROWSERS).map(b => '<label class="chip"><input type="checkbox" class="tl-filter" value="' + b + '" checked> ' + esc(BROWSERS[b].short) + '</label>').join('') + '</div>\n'
-    + months.map(m => '<section class="tl-month"><h2>' + m.replace('-', '年') + '月</h2>' + byMonth[m].map(r =>
-        '<div class="rtl-item" data-browser="' + r.browser + '"><a class="rtl-card" href="' + releaseUrl(r, rel) + '"><span class="rtl-dot" style="background:' + BROWSERS[r.browser].color + '"></span><span class="rtl-ver">' + esc(BROWSERS[r.browser].short) + ' ' + esc(r.version) + '</span><span class="rtl-date">' + fmtDate(r.date) + '</span><span class="rtl-feats">' + esc(((r.notes || [])[0]) || '') + '</span></a></div>').join('') + '</section>').join('');
+    + months.map(m => '<section><div class="tl-month"><h2>' + m.replace('-', '年') + '月</h2></div><div class="rtimeline">' + byMonth[m].map(r =>
+        '<div class="rtl-item" data-browser="' + r.browser + '"><a class="rtl-card" href="' + releaseUrl(r, rel) + '"><span class="rtl-dot" style="background:' + BROWSERS[r.browser].color + '"></span><span class="rtl-ver" style="background:' + BROWSERS[r.browser].color + '">' + esc(BROWSERS[r.browser].short) + ' ' + esc(r.version) + '</span><span class="rtl-date">' + fmtDate(r.date) + '</span><span class="rtl-feats">' + esc(((r.notes || [])[0]) || '') + '</span></a></div>').join('') + '</div></section>').join('');
   return layout({ title: 'リリースタイムライン', desc: 'Chrome・Edge・Firefox・Safariの全' + RELEASES.length + 'リリースを日付順に並べたタイムライン。', rel, nav: 'timeline', body });
 }
 
@@ -350,7 +350,7 @@ function main() {
 
   // assets: CSS (verbatim from the Muse site + small SSG additions)
   const css = fs.readFileSync(path.join(ROOT, 'src/raw/style.css'), 'utf8')
-    + '\n/* SSG additions */\n@view-transition { navigation: auto; }\n.hist-row{display:flex;gap:.6rem;align-items:center;padding:.5rem 0;border-bottom:1px solid var(--line)}\n.hist-meta{margin-left:auto;color:var(--muted);font-size:.85rem}\n.file-btn input{display:none}\n';
+    + '\n/* SSG additions */\n@view-transition { navigation: auto; }\n.hist-meta{margin-left:auto;color:var(--muted);font-size:.85rem}\n.file-btn input{display:none}\n';
   writeFile('assets/style.css', css);
 
   // assets: data (for reference / future use)
