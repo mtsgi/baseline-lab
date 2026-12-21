@@ -1,0 +1,20 @@
+var LUCIDE_ICONS={
+ home:"house", grid:"layout-grid", globe:"globe", table:"table-2",
+ history:"history", milestone:"milestone", search:"search", moon:"moon",
+ check:"check", x:"x", checkCircle:"circle-check-big", xCircle:"circle-x",
+ half:"contrast", flask:"flask-conical", calendar:"calendar", clock:"clock",
+ calendarClock:"calendar-clock", code:"code", play:"play", playCircle:"circle-play",
+ refresh:"refresh-cw", copy:"copy", external:"external-link", book:"book-open",
+ link:"link", arrowRight:"arrow-right", filter:"list-filter", tag:"tag",
+ layers:"layers", sparkle:"sparkles", info:"info", alert:"triangle-alert",
+ lightbulb:"lightbulb", scale:"scale", palette:"palette", braces:"braces",
+ fileCode:"file-code", plug:"plug", move:"move", download:"download",
+ accessibility:"accessibility", sigma:"sigma", branch:"git-branch", dices:"dices",
+ corner:"square-round-corner", shuffle:"shuffle", swap:"arrow-right-left",
+ audio:"audio-lines", ruler:"ruler", frame:"frame", list:"list",
+ chevrons:"chevrons-up-down", mouse:"mouse", message:"message-square",
+ heading:"heading", fold:"fold-horizontal", compass:"compass", flame:"flame",
+ wave:"waves", chromeBall:"circle-dot", volume:"volume-2", paint:"paintbrush",
+ calculator:"calculator", smartphone:"smartphone", gauge:"gauge",
+ star:"star", bookmark:"bookmark", trash:"trash-2", upload:"upload", eye:"eye", share:"share-2"
+}

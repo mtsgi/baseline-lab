@@ -1,0 +1,1 @@
+function featureIcon(f){ return '<span class="ficon" data-cat="'+esc(f.cat)+'" aria-hidden="true">'+icon(FEATURE_ICONS[f.id]||CAT_ICONS[f.cat]||"sparkle")+"</span>"; }

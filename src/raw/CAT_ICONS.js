@@ -1,0 +1,1 @@
+var CAT_ICONS={"CSS":"palette","JavaScript":"braces","HTML":"fileCode","Web API":"plug","アニメーション":"move","PWA":"smartphone","アクセシビリティ":"accessibility"}
