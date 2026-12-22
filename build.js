@@ -251,7 +251,7 @@ function homePage(rel) {
   const recent = [...FEATURES].sort((a, b) => (b.added || '').localeCompare(a.added || '')).slice(0, 12);
   const counts = { baseline: FEATURES.filter(f => f.status === 'baseline').length, limited: FEATURES.filter(f => f.status === 'limited').length, experimental: FEATURES.filter(f => f.status === 'experimental').length };
   const body =
-    '<section class="hero"><h1>Baseline Lab</h1><p class="lead">Chrome・Edge・Firefox・Safariの新機能を、実際にブラウザで試せるインタラクティブデモとソースコードで学べるカタログ。2023年1月から2026年12月までの安定版リリースに基づく。</p>'
+    '<section class="hero"><h1>Baseline Lab</h1>'
     + '<div class="stats">'
     + '<div class="stat"><span class="stat-ic">' + icon('sparkles') + '</span><b>' + FEATURES.length + '</b><span>機能</span></div>'
     + '<div class="stat"><span class="stat-ic">' + icon('milestone') + '</span><b>' + RELEASES.length + '</b><span>リリース</span></div>'
@@ -275,7 +275,7 @@ function homePage(rel) {
 // ---- features list ----
 function featuresListPage(rel) {
   const body =
-    '<h1>機能一覧</h1><p class="lead">全' + FEATURES.length + '件。検索・カテゴリ・対応状況で絞り込めます。星ボタンでお気に入りに追加できます。</p>\n'
+    '<h1>機能一覧</h1>\n'
     + '<div class="filters" id="feature-filters"><input type="search" id="filter-q" placeholder="機能名・キーワードで検索" aria-label="機能名で検索">\n'
     + '<select id="filter-cat" aria-label="カテゴリ"><option value="">すべてのカテゴリ</option>' + CATEGORIES.map(c => '<option>' + esc(c) + '</option>').join('') + '</select>\n'
     + '<select id="filter-status" aria-label="対応状況"><option value="">すべての対応状況</option><option value="baseline">Baseline</option><option value="limited">限定対応</option><option value="experimental">実験的</option></select>\n'
@@ -288,7 +288,7 @@ function featuresListPage(rel) {
 
 // ---- browsers ----
 function browsersPage(rel) {
-  const body = '<h1>ブラウザ別</h1><p class="lead">各ブラウザのリリース履歴です。</p><div class="browser-grid">'
+  const body = '<h1>ブラウザ別</h1><div class="browser-grid">'
     + Object.keys(BROWSERS).map(b => {
         const B = BROWSERS[b];
         const n = RELEASES.filter(r => r.browser === b).length;
@@ -300,7 +300,7 @@ function browserPage(b, rel) {
   const B = BROWSERS[b];
   const list = RELEASES.filter(r => r.browser === b).sort((x, y) => y.date.localeCompare(x.date));
   const body = '<nav class="crumbs"><a href="' + rel + 'index.html">トップ</a> / <a href="' + rel + 'browsers/index.html">ブラウザ別</a> / ' + esc(B.name) + '</nav>\n'
-    + '<h1>' + browserIcon(b) + ' ' + esc(B.name) + '</h1><p class="lead">最新安定版 ' + esc(B.latest) + '（' + fmtDate(B.latestDate) + '）。全' + list.length + 'リリース。</p><p>' + esc(B.highlight) + '</p>\n'
+    + '<h1>' + browserIcon(b) + ' ' + esc(B.name) + '</h1>\n'
     + '<div class="fgrid">' + list.map(r =>
         '<a class="fcard" href="' + releaseUrl(r, rel) + '"><div class="fcard-top"><div><div class="fname">' + esc(B.short) + ' ' + esc(r.version) + '</div><div class="fmeta">' + fmtDate(r.date) + '</div></div></div><p class="fdesc">' + esc((r.notes || [])[0] || '') + '</p><p class="fmeta">個別ページのある機能 ' + (r.features || []).length + '件 ・ 変更点 ' + (r.notes || []).length + '件</p></a>').join('') + '</div>';
   return layout({ title: B.name, desc: B.name + 'のリリース履歴（最新 ' + B.latest + '）。', rel, nav: 'browsers', body, path: 'browsers/' + b + '/' });
@@ -311,7 +311,7 @@ function matrixPage(rel) {
   const rows = FEATURES.map(f =>
     '<tr data-cat="' + esc(f.cat) + '" data-status="' + esc(f.status) + '" data-name="' + esc(f.name) + '"><th><a href="' + featureUrl(f.id, rel) + '">' + esc(f.name) + '</a><br><small>' + esc(f.cat) + ' ・ ' + statusLabel(f) + '</small></th>'
     + Object.keys(BROWSERS).map(b => '<td class="mcell">' + (f.support[b] ? esc(f.support[b]) : '—') + '</td>').join('') + '</tr>').join('');
-  const body = '<h1>対応マトリクス</h1><p class="lead">全' + FEATURES.length + '件のブラウザ別対応状況です。セルは各ブラウザで対応した最初のバージョンです。</p>\n'
+  const body = '<h1>対応マトリクス</h1>\n'
     + '<div class="filters"><input type="search" id="matrix-q" placeholder="機能名で検索" aria-label="機能名で検索">'
     + '<select id="matrix-status" aria-label="対応状況"><option value="">すべての対応状況</option><option value="baseline">Baseline</option><option value="limited">限定対応</option><option value="experimental">実験的</option></select></div>\n'
     + '<div class="panel matrix-wrap"><table class="matrix"><thead><tr><th>機能</th>' + Object.keys(BROWSERS).map(b => '<th>' + browserIcon(b, true) + ' ' + esc(BROWSERS[b].short) + '</th>').join('') + '</tr></thead><tbody id="matrix-body">' + rows + '</tbody></table></div>';
@@ -326,7 +326,7 @@ function timelinePage(rel) {
     (byMonth[m] = byMonth[m] || []).push(r);
   });
   const months = Object.keys(byMonth).sort().reverse();
-  const body = '<h1>リリースタイムライン</h1><p class="lead">全' + RELEASES.length + 'リリースを日付順に並べました。</p>\n'
+  const body = '<h1>リリースタイムライン</h1>\n'
     + '<div class="filters">' + Object.keys(BROWSERS).map(b => '<label class="chip"><input type="checkbox" class="tl-filter" value="' + b + '" checked> ' + esc(BROWSERS[b].short) + '</label>').join('') + '</div>\n'
     + months.map(m => '<section><div class="tl-month"><h2>' + m.replace('-', '年') + '月</h2></div><div class="rtimeline">' + byMonth[m].map(r =>
         '<div class="rtl-item" data-browser="' + r.browser + '"><a class="rtl-card" href="' + releaseUrl(r, rel) + '"><span class="rtl-dot" style="background:' + BROWSERS[r.browser].color + '"></span><span class="rtl-ver" style="background:' + BROWSERS[r.browser].color + '">' + esc(BROWSERS[r.browser].short) + ' ' + esc(r.version) + '</span><span class="rtl-date">' + fmtDate(r.date) + '</span><span class="rtl-feats">' + esc(((r.notes || [])[0]) || '') + '</span></a></div>').join('') + '</div></section>').join('');
@@ -335,14 +335,14 @@ function timelinePage(rel) {
 
 // ---- history ----
 function historyPage(rel) {
-  const body = '<h1>更新履歴</h1><p class="lead">サイトの更新履歴です。量産分は2026年の更新としてではなく、もとのリリース月の過去エントリとして入れています。</p>\n'
+  const body = '<h1>更新履歴</h1>\n'
     + CHANGELOG.map(c => '<section class="panel"><h2>' + fmtDate(c.date) + ' — ' + esc(c.title) + '</h2><ul>' + (c.items || []).map(i => '<li>' + esc(i) + '</li>').join('') + '</ul></section>').join('');
   return layout({ title: '更新履歴', desc: 'Baseline Labの更新履歴。', rel, nav: 'history', body, path: 'history/' });
 }
 
 // ---- library ----
 function libraryPage(rel) {
-  const body = '<h1>ライブラリ</h1><p class="lead">お気に入りと最近見たページは、この端末・ブラウザのIndexedDBに保存されます。他の端末とは共有されません。</p>\n'
+  const body = '<h1>ライブラリ</h1>\n'
     + '<div class="lib-tools"><button type="button" class="btn" id="lib-export">' + icon('download') + 'JSONで書き出す</button> '
     + '<label class="btn file-btn">' + icon('upload') + 'JSONから読み込む<input type="file" id="lib-import" accept="application/json" hidden></label> '
     + '<button type="button" class="btn" id="lib-clear-history">' + icon('trash') + '履歴をすべて消去</button></div>\n'

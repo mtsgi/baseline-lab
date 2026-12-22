@@ -91,7 +91,7 @@ main.wrap>section{padding:28px 0 6px}
 .fgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
 @media(max-width:960px){.fgrid{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:620px){.fgrid{grid-template-columns:1fr}}
-.fcard{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:9px}
+.fcard{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:9px;text-decoration:none}
 .fcard h3{margin:0;font-size:1.08rem;line-height:1.4}
 .fcard h3 a{color:var(--ink);text-decoration:none}
 .fcard h3 a:hover{color:var(--accent)}
@@ -289,7 +289,7 @@ nav.main a .ic{width:18px;height:18px}
 .live-box>.ic{width:24px;height:24px;margin-top:1px}
 .unsupported-note{display:flex;gap:10px;align-items:flex-start}
 .unsupported-note>.ic{width:22px;height:22px;margin-top:1px}
-.btn{display:inline-flex;align-items:center;gap:7px;justify-content:center}
+.btn{display:inline-flex;align-items:center;gap:7px;justify-content:center;text-decoration:none}
 .btn .ic{width:18px;height:18px}
 .copy-btn{display:inline-flex;align-items:center;gap:6px}
 .pill{display:inline-flex;align-items:center;gap:4px}
@@ -375,6 +375,11 @@ footer.site strong{display:inline-flex;align-items:center;gap:7px}
   border-color:color-mix(in srgb,var(--accent) 55%,var(--line));transform:translateY(-2px)}
 .mcell.feat:hover,.ref-row:has(a):hover{border-color:color-mix(in srgb,var(--accent) 55%,var(--line))}
 .fcard:hover h3 a,.rel:hover h3 a,.rtl-card:hover .rtl-head h3 a,.mcell.feat:hover a{color:var(--accent)}
+/* card links: never underline inside cards, including on hover */
+a.fcard,a.bcard,a.rtl-card,a.rel-nav-card,.mcell.feat a,.rel-feat-tag{text-decoration:none}
+a.fcard:hover,a.bcard:hover,a.rtl-card:hover,a.rel-nav-card:hover,.mcell.feat a:hover,.rel-feat-tag:hover{text-decoration:none}
+.fcard :is(.fname,.fmeta,.fdesc),.bcard :is(.bname,.bdate,.bver,.bhigh),.rtl-card :is(.rtl-ver,.rtl-date,.rtl-feats),.rel-nav-card :is(.rel-nav-label,.rel-nav-title,.rel-nav-meta){text-decoration:none}
+.rtl-card .rtl-actions a:hover{text-decoration:none}
 .fcard:focus-within,.mcell.feat:focus-within,.ref-row:focus-within,
 .rel:has(>h3 a:focus-visible),.rtl-card:has(.rtl-head h3 a:focus-visible){
   outline:3px solid var(--accent);outline-offset:2px}
@@ -562,7 +567,7 @@ input.dm-field{width:auto;min-width:120px;max-width:100%}
 .rel-feat h3 a{color:var(--ink);text-decoration:none}
 .rel-feat h3 a:hover{color:var(--accent)}
 .rel-feat h4{margin:14px 0 6px;font-size:.95rem}
-.rel-feat-tag{font-weight:800;color:var(--ink)}
+.rel-feat-tag{font-weight:800;color:var(--ink);text-decoration:none}
 .rel-feat-base{color:var(--muted);font-size:.9rem}
 .rel-feat-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
 .rel-support-list{display:grid;gap:12px}
